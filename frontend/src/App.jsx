@@ -1,37 +1,38 @@
-import "./App.css";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Rooms from "./pages/Rooms";
+import RoomDetails from "./pages/RoomDetails";
+import MyBookings from "./pages/MyBookings";
+import MyReports from "./pages/MyReports";
+import AdminRooms from "./pages/AdminRooms";
+import AdminReports from "./pages/AdminReports";
 
 function App() {
   return (
-    <div className="app">
-      <nav className="navbar">
-        <h2 id="project-name">StudySpot</h2>
-
-        <div>
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-        </div>
-      </nav>
-
-      <section className="hero" id="home">
-        <h1>Welcome to StudySpot!</h1>
-
-        <p>
-          Your space to study, organize, and learn.
-        </p>
-
-        <button>Get Started</button>
-      </section>
-
-      <section className="about" id="about">
-        <h2>About StudySpot</h2>
-
-        <p>
-          StudySpot helps students organize their
-          study activities and improve their learning
-          experience.
-        </p>
-      </section>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Navbar />
+        <main className="container">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/rooms" element={<ProtectedRoute><Rooms /></ProtectedRoute>} />
+            <Route path="/rooms/:id" element={<ProtectedRoute><RoomDetails /></ProtectedRoute>} />
+            <Route path="/bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><MyReports /></ProtectedRoute>} />
+            <Route path="/admin/rooms" element={<ProtectedRoute adminOnly><AdminRooms /></ProtectedRoute>} />
+            <Route path="/admin/reports" element={<ProtectedRoute adminOnly><AdminReports /></ProtectedRoute>} />
+            <Route path="*" element={<p>Page not found.</p>} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

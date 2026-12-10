@@ -109,4 +109,69 @@ const createBooking = async (req, res) => {
   res.status(201).json(booking);
 };
 
-module.exports = { getTakenTimes, createBooking };
+// GET /api/bookings/mine  - the logged-in student's bookings
+const getMyBookings = async (req, res) => {
+  const bookings = await Booking.find({ user: req.user._id })
+    .populate("room", "name building floor capacity")
+    .sort({ date: 1, startTime: 1 });
+  res.json(bookings);
+};
+
+// PUT /api/bookings/:id  - reschedule a booking (new date, times or number of people)
+const updateBooking = async (req, res) => {
+  const booking = await Booking.findById(req.params.id);
+  if (!booking || booking.user.toString() !== req.user._id.toString()) {
+    return res.status(404).json({ message: "Booking not found" });
+  }
+  if (hasStarted(booking.date, booking.startTime)) {
+    return res.status(400).json({ message: "This booking has already started and cannot be changed" });
+  }
+
+  const room = await Room.findById(booking.room);
+  if (!room) {
+    return res.status(404).json({ message: "Room not found" });
+  }
+
+  const date = req.body.date || booking.date;
+  const startTime = req.body.startTime || booking.startTime;
+  const endTime = req.body.endTime || booking.endTime;
+  const attendees = req.body.attendees || booking.attendees;
+
+  const error = await checkBooking({
+    room,
+    userId: req.user._id,
+    date,
+    startTime,
+    endTime,
+    attendees,
+    ignoreId: booking._id,
+  });
+  if (error) {
+    return res.status(400).json({ message: error });
+  }
+
+  booking.date = date;
+  booking.startTime = startTime;
+  booking.endTime = endTime;
+  booking.attendees = attendees;
+  if (req.body.purpose !== undefined) booking.purpose = req.body.purpose;
+  await booking.save();
+
+  res.json(booking);
+};
+
+// DELETE /api/bookings/:id  - cancel a booking
+const deleteBooking = async (req, res) => {
+  const booking = await Booking.findById(req.params.id);
+  if (!booking || booking.user.toString() !== req.user._id.toString()) {
+    return res.status(404).json({ message: "Booking not found" });
+  }
+  if (hasStarted(booking.date, booking.startTime)) {
+    return res.status(400).json({ message: "This booking has already started and cannot be cancelled" });
+  }
+
+  await booking.deleteOne();
+  res.json({ message: "Booking cancelled" });
+};
+
+module.exports = { getTakenTimes, createBooking, getMyBookings, updateBooking, deleteBooking };

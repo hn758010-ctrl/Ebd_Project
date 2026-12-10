@@ -154,8 +154,7 @@ reviewSchema.index({ user: 1, room: 1 }, { unique: true });
 
 ## 6. Run it locally
 
-> Leave this section as it is until Submission 2 (Thursday 10 December 2026,
-> 23:59). Then fill it in: we follow these steps to run your project.
+You need Node.js (version 20 or newer) and a MongoDB Atlas database.
 
 ### Back end
 
@@ -166,13 +165,16 @@ npm install
 npm start
 ```
 
-The API runs on http://localhost:3000.
+The API runs on http://localhost:3000. Check it with http://localhost:3000/api/health, which answers `{ "status": "ok" }`.
 
 | Variable in `.env` | What it is |
 |---|---|
+| `PORT` | The port the API listens on. Optional: if it is empty the API uses 3000 |
 | `MONGODB_URI` | The connection string of your MongoDB Atlas database |
 | `JWT_SECRET` | Any long random text, used to sign login tokens |
-| [Any other variable] | [What it is] |
+| `ADMIN_EMAIL` | Optional. The email that becomes an admin when it registers. Everyone else who registers is a student. Leave it empty if you do not need an admin |
+
+To try the admin pages: put an email in `ADMIN_EMAIL`, restart the back end, and register with that email. The admin adds the rooms from **Manage rooms**; students can then book them.
 
 ### Front end
 
@@ -182,106 +184,4 @@ npm install
 npm run dev
 ```
 
-The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
-
-## 7. Project documentation
-
-### 7.1 Project Overview
-
-StudySpot is a web application designed to help students organize their study activities and improve their learning experience.
-
-The platform aims to provide students with a convenient space to manage their academic activities and make studying more organized.
-
-### 7.2 Project Objectives
-
-- Help students organize their study activities.
-- Provide a simple and user-friendly platform.
-- Support students in managing their learning experience.
-- Create a central place for study-related activities.
-
-### 7.3 Technologies Used
-
-**Frontend**
-
-- React
-- Vite
-- JavaScript
-- CSS
-
-**Backend**
-
-- Node.js
-- Express.js
-
-**Database**
-
-- MongoDB
-- Mongoose
-
-### 7.4 Project Structure
-
-- `backend/`: Contains the server-side code and database-related files.
-- `frontend/`: Contains the React application and user interface.
-- `README.md`: Contains the project documentation.
-
-### 7.5 Installation and Setup
-
-**Requirements**
-
-- Node.js
-- npm
-- Git
-- MongoDB connection for database functionality
-
-**Backend Setup**
-
-1. Open the `backend` folder in the terminal.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file using `.env.example` as a template.
-4. Configure the required environment variables.
-5. Start the backend:
-   ```bash
-   npm start
-   ```
-
-The backend runs on port 3000 by default.
-
-**Frontend Setup**
-
-1. Open the `frontend` folder in a separate terminal.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-4. Open the local URL displayed in the terminal.
-
-### 7.6 Backend Health Check
-
-The backend provides the following endpoint:
-
-```
-GET /api/health
-```
-
-A successful response is:
-
-```json
-{
-  "status": "ok"
-}
-```
-
-### 7.7 Team Contributions
-
-Each team member contributes to a different part of the StudySpot project, including backend development, database design, frontend development, and documentation.
-
-### 7.8 Project Status
-
-The project is under development. Features will be added and improved throughout the project milestones.
+The app runs on http://localhost:5173 (the address `npm run dev` prints). The back end must be running on port 3000 at the same time.
